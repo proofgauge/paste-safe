@@ -1,0 +1,71 @@
+{
+  "name": "paste-safe: sample -> mask & copy -> sample reply -> restore & copy -> advanced -> clear",
+  "settleMs": 600,
+  "steps": [
+    {
+      "action": "click",
+      "selector": "#sample",
+      "label": "try sample"
+    },
+    {
+      "action": "expectText",
+      "selector": "#output",
+      "contains": "[EMAIL_1]"
+    },
+    {
+      "action": "click",
+      "selector": "#copy-masked",
+      "label": "mask and copy"
+    },
+    {
+      "action": "click",
+      "selector": "#sample-reply",
+      "label": "insert sample AI reply"
+    },
+    {
+      "action": "click",
+      "selector": "#copy-restored",
+      "label": "restore and copy"
+    },
+    {
+      "action": "expectText",
+      "selector": "#report",
+      "contains": "[NAME_1]"
+    },
+    {
+      "action": "click",
+      "selector": "#lang-en",
+      "label": "switch to English"
+    },
+    {
+      "action": "click",
+      "selector": "#advanced summary",
+      "label": "open advanced settings"
+    },
+    {
+      "action": "click",
+      "selector": "#shield",
+      "label": "screen-share mode"
+    },
+    {
+      "action": "click",
+      "selector": "#clear",
+      "label": "clear everything"
+    },
+    {
+      "action": "fill",
+      "selector": "#input",
+      "value": "mail a@b.test"
+    },
+    {
+      "action": "click",
+      "selector": "#mask",
+      "label": "mask typed text"
+    },
+    {
+      "action": "expectText",
+      "selector": "#output",
+      "contains": "[EMAIL_1]"
+    }
+  ]
+}

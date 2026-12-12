@@ -1,0 +1,336 @@
+{
+  "tool": {
+    "name": "offline-proof",
+    "version": "0.1.0",
+    "reportSchema": 1
+  },
+  "verdict": "PASS",
+  "verdictReason": "No attempt to reach anything outside the target was observed in 2 pass(es) (up to 14125 ms each, with the scenario), and the page worked offline. This covers only what was observed.",
+  "startedAt": "2026-12-12T06:36:00.788Z",
+  "durationMs": 28299,
+  "target": {
+    "input": "index.html",
+    "type": "file",
+    "entry": "index.html",
+    "openedAs": "file",
+    "sha256": "ab887c5f174134c7e5953f7a58cf00f2bbc61fc94346d510cd6f99a1e8638216",
+    "sha256Note": "SHA-256 of the audited file.",
+    "files": [
+      {
+        "path": "index.html",
+        "bytes": 55747,
+        "sha256": "ab887c5f174134c7e5953f7a58cf00f2bbc61fc94346d510cd6f99a1e8638216"
+      }
+    ],
+    "filesTruncated": false
+  },
+  "conditions": {
+    "passes": [
+      "normal",
+      "offline"
+    ],
+    "normalNetwork": "stub: requests outside the target are answered locally with an empty response and never leave this machine; browser DNS is disabled except for localhost",
+    "offlineMethod": "Playwright offline emulation, plus every request outside the target is aborted and recorded; browser DNS disabled except for localhost",
+    "serviceWorkers": "blocked (default)",
+    "waitMs": 3000,
+    "settleMs": 600,
+    "timeoutMs": 30000,
+    "scenario": {
+      "name": "paste-safe: sample -> mask & copy -> sample reply -> restore & copy -> advanced -> clear",
+      "steps": 13,
+      "sha256": "55dad612bf8c44baa709aa2557640ada4ad41c8512bd836e8a47cd1f3323470c"
+    },
+    "strict": false,
+    "commandLine": "offline-proof index.html --out reports/offline-proof --report all --scenario scenario.json"
+  },
+  "environment": {
+    "browser": "Playwright Chromium",
+    "browserVersion": "160.0.8195.19",
+    "automation": "playwright-core 1.66.0",
+    "node": "v24.22.3",
+    "os": "Linux 6.12.115+",
+    "arch": "x64"
+  },
+  "findings": [
+    {
+      "severity": "info",
+      "code": "CSP",
+      "message": "The page declares a Content Security Policy with connect-src or default-src 'none'. offline-proof checks what the page actually does, not only what the policy says."
+    }
+  ],
+  "passes": [
+    {
+      "mode": "normal",
+      "completed": true,
+      "loaded": true,
+      "loadMs": 19,
+      "loadError": null,
+      "observedMs": 14125,
+      "attempts": [],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "localFailures": [],
+      "localRequests": 1,
+      "snapshot": {
+        "url": "file:///.../index.html",
+        "title": "paste-safe",
+        "textLength": 2311,
+        "elementCount": 120,
+        "navigatorOnLine": true,
+        "csp": "default-src 'none'; script-src 'sha256-wAmEFhu64pJF16GTl7L/JRCLBW7+aCaysVyVNxyTMw8='; style-src 'sha256-9bM5m4HARxDvdTQdCYlXvpxdqbcOGSuu3EllY1N+dLE='; img-src 'none'; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; form-action 'none'; base-uri 'none'"
+      },
+      "steps": [
+        {
+          "index": 1,
+          "action": "click",
+          "label": "try sample",
+          "selector": "#sample",
+          "status": "ok",
+          "ms": 661
+        },
+        {
+          "index": 2,
+          "action": "expectText",
+          "selector": "#output",
+          "status": "ok",
+          "ms": 607
+        },
+        {
+          "index": 3,
+          "action": "click",
+          "label": "mask and copy",
+          "selector": "#copy-masked",
+          "status": "ok",
+          "ms": 620
+        },
+        {
+          "index": 4,
+          "action": "click",
+          "label": "insert sample AI reply",
+          "selector": "#sample-reply",
+          "status": "ok",
+          "ms": 642
+        },
+        {
+          "index": 5,
+          "action": "click",
+          "label": "restore and copy",
+          "selector": "#copy-restored",
+          "status": "ok",
+          "ms": 624
+        },
+        {
+          "index": 6,
+          "action": "expectText",
+          "selector": "#report",
+          "status": "ok",
+          "ms": 606
+        },
+        {
+          "index": 7,
+          "action": "click",
+          "label": "switch to English",
+          "selector": "#lang-en",
+          "status": "ok",
+          "ms": 612
+        },
+        {
+          "index": 8,
+          "action": "click",
+          "label": "open advanced settings",
+          "selector": "#advanced summary",
+          "status": "ok",
+          "ms": 616
+        },
+        {
+          "index": 9,
+          "action": "click",
+          "label": "screen-share mode",
+          "selector": "#shield",
+          "status": "ok",
+          "ms": 617
+        },
+        {
+          "index": 10,
+          "action": "click",
+          "label": "clear everything",
+          "selector": "#clear",
+          "status": "ok",
+          "ms": 617
+        },
+        {
+          "index": 11,
+          "action": "fill",
+          "selector": "#input",
+          "status": "ok",
+          "ms": 607
+        },
+        {
+          "index": 12,
+          "action": "click",
+          "label": "mask typed text",
+          "selector": "#mask",
+          "status": "ok",
+          "ms": 625
+        },
+        {
+          "index": 13,
+          "action": "expectText",
+          "selector": "#output",
+          "status": "ok",
+          "ms": 605
+        }
+      ],
+      "downloads": [],
+      "serviceWorkerRegistrations": [],
+      "dialogs": 0,
+      "popups": 0,
+      "internalErrors": []
+    },
+    {
+      "mode": "offline",
+      "completed": true,
+      "loaded": true,
+      "loadMs": 15,
+      "loadError": null,
+      "observedMs": 14045,
+      "attempts": [],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "localFailures": [],
+      "localRequests": 1,
+      "snapshot": {
+        "url": "file:///.../index.html",
+        "title": "paste-safe",
+        "textLength": 2311,
+        "elementCount": 120,
+        "navigatorOnLine": false,
+        "csp": "default-src 'none'; script-src 'sha256-wAmEFhu64pJF16GTl7L/JRCLBW7+aCaysVyVNxyTMw8='; style-src 'sha256-9bM5m4HARxDvdTQdCYlXvpxdqbcOGSuu3EllY1N+dLE='; img-src 'none'; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; form-action 'none'; base-uri 'none'"
+      },
+      "steps": [
+        {
+          "index": 1,
+          "action": "click",
+          "label": "try sample",
+          "selector": "#sample",
+          "status": "ok",
+          "ms": 641
+        },
+        {
+          "index": 2,
+          "action": "expectText",
+          "selector": "#output",
+          "status": "ok",
+          "ms": 605
+        },
+        {
+          "index": 3,
+          "action": "click",
+          "label": "mask and copy",
+          "selector": "#copy-masked",
+          "status": "ok",
+          "ms": 624
+        },
+        {
+          "index": 4,
+          "action": "click",
+          "label": "insert sample AI reply",
+          "selector": "#sample-reply",
+          "status": "ok",
+          "ms": 618
+        },
+        {
+          "index": 5,
+          "action": "click",
+          "label": "restore and copy",
+          "selector": "#copy-restored",
+          "status": "ok",
+          "ms": 615
+        },
+        {
+          "index": 6,
+          "action": "expectText",
+          "selector": "#report",
+          "status": "ok",
+          "ms": 605
+        },
+        {
+          "index": 7,
+          "action": "click",
+          "label": "switch to English",
+          "selector": "#lang-en",
+          "status": "ok",
+          "ms": 611
+        },
+        {
+          "index": 8,
+          "action": "click",
+          "label": "open advanced settings",
+          "selector": "#advanced summary",
+          "status": "ok",
+          "ms": 618
+        },
+        {
+          "index": 9,
+          "action": "click",
+          "label": "screen-share mode",
+          "selector": "#shield",
+          "status": "ok",
+          "ms": 615
+        },
+        {
+          "index": 10,
+          "action": "click",
+          "label": "clear everything",
+          "selector": "#clear",
+          "status": "ok",
+          "ms": 616
+        },
+        {
+          "index": 11,
+          "action": "fill",
+          "selector": "#input",
+          "status": "ok",
+          "ms": 607
+        },
+        {
+          "index": 12,
+          "action": "click",
+          "label": "mask typed text",
+          "selector": "#mask",
+          "status": "ok",
+          "ms": 610
+        },
+        {
+          "index": 13,
+          "action": "expectText",
+          "selector": "#output",
+          "status": "ok",
+          "ms": 603
+        }
+      ],
+      "downloads": [],
+      "serviceWorkerRegistrations": [],
+      "dialogs": 0,
+      "popups": 0,
+      "internalErrors": []
+    }
+  ],
+  "declaredDependencies": [],
+  "outboundLinks": 0,
+  "sourceMentions": [],
+  "sourceApiMentions": [],
+  "unverified": [
+    "Code paths that did not run: only the scenario steps (13) were exercised. Other buttons, settings, dates, languages or saved data may trigger requests that were not observed.",
+    "Activity after the observation window: offline-proof waited 3000 ms after load, 600 ms after each step and 3000 ms after the last step. Timers that fire later were not seen.",
+    "Only Chromium was tested. Firefox and Safari can behave differently.",
+    "Only page-initiated traffic is observed. Traffic from the browser itself, extensions, the operating system, or a native helper app is out of scope.",
+    "WebRTC and WebTransport are detected from API calls only; their traffic cannot be intercepted. WebSockets opened inside web workers are not intercepted.",
+    "Service workers were blocked; behavior that depends on a service worker cache was not tested.",
+    "Network activity is not the same as personal data leaving. offline-proof does not inspect request contents, and it does not prove that no data leaves through downloads, the clipboard or printing."
+  ],
+  "notes": [
+    "Only audit apps you own or have permission to test.",
+    "Request bodies, query strings, form values and downloaded file contents are never written to this report."
+  ]
+}

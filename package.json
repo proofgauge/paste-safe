@@ -1,0 +1,20 @@
+{
+  "name": "paste-safe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "One offline HTML file: hide API keys and personal info before pasting into an AI chat, then restore the real values in the AI's reply.",
+  "license": "MIT",
+  "author": "proofgauge",
+  "type": "commonjs",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node scripts/build.js --check && node --test test/*.test.js",
+    "eval": "node scripts/eval-report.js"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wAmEFhu64pJF16GTl7L/JRCLBW7+aCaysVyVNxyTMw8='; style-src 'sha256-9bM5m4HARxDvdTQdCYlXvpxdqbcOGSuu3EllY1N+dLE='; img-src 'none'; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>paste-safe</title>
+<style>
+:root { --bg:#f7f7f4; --card:#fff; --ink:#1d2330; --muted:#5b6475; --line:#d9dce3; --accent:#2457d6; --accent-ink:#fff; --danger:#b42318;
+  --c-apikey:#ffd6d6; --c-privatekey:#ffc9c9; --c-password:#ffe0b8; --c-email:#d7ecff; --c-phone:#dff5d8; --c-ip:#e9e1ff; --c-path:#fff2b3;
+  --c-postal:#d5f3f0; --c-mynumber:#ffd9f0; --c-bank:#e6f0d0; --c-card:#ffe5cc; --c-custom:#e0e0e0; --c-manual:#e0e0e0; --c-maybe:#fff; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif; }
+.top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:18px 20px 4px; max-width:960px; margin:0 auto; }
+h1 { margin:0; font-size:26px; letter-spacing:.3px; }
+.tagline { margin:4px 0 0; color:var(--muted); }
+.lang { display:flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; flex-shrink:0; }
+.lang-btn { border:0; background:var(--card); color:var(--ink); padding:6px 14px; font:inherit; cursor:pointer; }
+.lang-btn[aria-pressed="true"] { background:var(--accent); color:var(--accent-ink); }
+.privacy { max-width:960px; margin:6px auto 0; padding:8px 20px; font-size:14px; color:#14532d; }
+.privacy::before { content:"\1F512  "; }
+main { max-width:960px; margin:0 auto; padding:0 20px 20px; }
+.step, .advanced, .clear-area, .disclaimer { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin:14px 0; }
+h2 { font-size:18px; margin:0 0 4px; }
+.help, .note, .label { color:var(--muted); font-size:14px; margin:2px 0 8px; }
+.note { color:#7a4b00; }
+textarea, select { width:100%; font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, "BIZ UDGothic", monospace; border:1px solid var(--line); border-radius:8px; padding:10px; background:#fff; color:var(--ink); }
+.row { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+.btn { font:inherit; border:1px solid var(--accent); color:var(--accent); background:#fff; border-radius:8px; padding:9px 16px; cursor:pointer; min-height:44px; }
+.btn.primary { background:var(--accent); color:var(--accent-ink); font-weight:600; }
+.btn.ghost { border-color:var(--line); color:var(--ink); }
+.btn.danger { border-color:var(--danger); color:#fff; background:var(--danger); font-weight:600; font-size:17px; padding:12px 22px; }
+.btn:focus-visible, .lang-btn:focus-visible, textarea:focus-visible, summary:focus-visible, mark:focus-visible { outline:3px solid #f59e0b; outline-offset:2px; }
+.box { border:1px solid var(--line); border-radius:8px; padding:10px; min-height:60px; white-space:pre-wrap; word-break:break-word; font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, "BIZ UDGothic", monospace; background:#fcfcfd; margin:0; max-height:420px; overflow:auto; }
+mark { border-radius:4px; padding:0 2px; color:inherit; cursor:pointer; border-bottom:2px solid rgba(0,0,0,.35); }
+mark.c-apikey{background:var(--c-apikey)} mark.c-privatekey{background:var(--c-privatekey)} mark.c-password{background:var(--c-password)} mark.c-email{background:var(--c-email)}
+mark.c-phone{background:var(--c-phone)} mark.c-ip{background:var(--c-ip)} mark.c-path{background:var(--c-path)} mark.c-postal{background:var(--c-postal)}
+mark.c-mynumber{background:var(--c-mynumber)} mark.c-bank{background:var(--c-bank)} mark.c-card{background:var(--c-card)} mark.c-custom, mark.c-manual{background:var(--c-custom)}
+mark.maybe { background:#fff; border:2px dashed #b45309; border-bottom-width:2px; }
+.output mark, #restored mark { cursor:default; }
+#restored mark { background:#dcfce7; border-bottom-color:#15803d; }
+.summary { font-size:14px; margin:6px 0; }
+.report { margin-top:10px; font-size:14px; }
+.report h3 { font-size:15px; margin:10px 0 4px; }
+.report .warn { border-left:4px solid #b45309; background:#fff7ed; padding:8px 10px; border-radius:6px; }
+.report .bad { border-left:4px solid var(--danger); background:#fef2f2; padding:8px 10px; border-radius:6px; }
+.report .ok { border-left:4px solid #15803d; background:#f0fdf4; padding:8px 10px; border-radius:6px; }
+.report ul { margin:4px 0 0; padding-left:20px; }
+.report code { background:#fff; border:1px solid var(--line); border-radius:4px; padding:0 4px; }
+summary { cursor:pointer; font-weight:600; }
+fieldset { border:1px solid var(--line); border-radius:8px; margin:10px 0; }
+.cats label { display:block; margin:4px 0; }
+.lists { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.lists label, .inline { display:block; font-size:14px; margin:8px 0; }
+.inline select { width:auto; margin-left:8px; }
+.clear-area { display:flex; flex-wrap:wrap; align-items:center; gap:14px; }
+.mem { margin:0; color:var(--muted); font-size:14px; }
+.status { position:sticky; bottom:8px; margin:0; padding:0; }
+.status:not(:empty) { background:#1d2330; color:#fff; padding:10px 14px; border-radius:8px; }
+.disclaimer { font-size:14px; border-color:#e5c07b; background:#fffaf0; }
+footer { max-width:960px; margin:0 auto; padding:0 20px 30px; color:var(--muted); font-size:13px; }
+body.shield #input { -webkit-text-security: disc; text-security: disc; }
+@media (max-width:640px) { .top { flex-direction:column; } .lists { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1 id="t-title">paste-safe</h1>
+    <p id="t-tagline" class="tagline"></p>
+  </div>
+  <div class="lang" role="group" id="lang-group">
+    <button type="button" id="lang-ja" class="lang-btn" lang="ja">日本語</button>
+    <button type="button" id="lang-en" class="lang-btn" lang="en">English</button>
+  </div>
+</header>
+<p id="t-privacy" class="privacy"></p>
+
+<main>
+  <section class="step" id="step1">
+    <h2 id="t-s1"></h2>
+    <p id="t-s1Help" class="help"></p>
+    <textarea id="input" spellcheck="false" autocomplete="off" rows="8"></textarea>
+    <div class="row">
+      <button type="button" id="sample" class="btn ghost"></button>
+      <button type="button" id="mask" class="btn"></button>
+    </div>
+  </section>
+
+  <section class="step" id="step2">
+    <h2 id="t-s2"></h2>
+    <p id="t-s2Help" class="help"></p>
+    <div id="preview" class="box preview" aria-live="polite"></div>
+    <p id="summary" class="summary"></p>
+    <div class="row">
+      <button type="button" id="hide-selection" class="btn ghost"></button>
+      <button type="button" id="reset-ignore" class="btn ghost" hidden></button>
+    </div>
+    <p id="t-outLabel" class="label"></p>
+    <pre id="output" class="box output"></pre>
+    <div class="row">
+      <button type="button" id="copy-masked" class="btn primary"></button>
+    </div>
+    <p id="t-checkNote" class="note"></p>
+  </section>
+
+  <section class="step" id="step3">
+    <h2 id="t-s3"></h2>
+    <p id="t-s3Help" class="help"></p>
+    <textarea id="reply" spellcheck="false" autocomplete="off" rows="6"></textarea>
+    <div class="row">
+      <button type="button" id="sample-reply" class="btn ghost" hidden></button>
+    </div>
+    <p id="t-sampleReplyNote" class="note" hidden></p>
+  </section>
+
+  <section class="step" id="step4">
+    <h2 id="t-s4"></h2>
+    <div class="row">
+      <button type="button" id="copy-restored" class="btn primary"></button>
+    </div>
+    <div id="restored" class="box output"></div>
+    <div id="report" class="report" aria-live="polite"></div>
+  </section>
+
+  <details id="advanced" class="advanced">
+    <summary id="t-advanced"></summary>
+    <fieldset>
+      <legend id="t-catTitle"></legend>
+      <div id="cats" class="cats"></div>
+    </fieldset>
+    <div class="lists">
+      <label><span id="t-alwaysHide"></span><textarea id="always-hide" rows="3" spellcheck="false"></textarea></label>
+      <label><span id="t-neverHide"></span><textarea id="never-hide" rows="3" spellcheck="false"></textarea></label>
+    </div>
+    <label class="inline"><span id="t-styleLabel"></span>
+      <select id="label-style">
+        <option value="square">[EMAIL_1]</option>
+        <option value="angle">&lt;EMAIL_1&gt;</option>
+        <option value="curly">{{EMAIL_1}}</option>
+      </select>
+    </label>
+    <label class="inline"><input type="checkbox" id="shield"> <span id="t-shield"></span></label>
+  </details>
+
+  <section class="clear-area">
+    <button type="button" id="clear" class="btn danger"></button>
+    <p id="mem" class="mem"></p>
+  </section>
+
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <section id="disclaimer" class="disclaimer">
+    <h2 id="t-discTitle"></h2>
+    <p id="t-disc"></p>
+  </section>
+</main>
+<footer><p id="footer"></p></footer>
+<script>
+/*! paste-safe engine v0.1.0 | MIT License | github.com/proofgauge/paste-safe
+ * Pure functions only: no DOM, no storage, no network.
+ * detect() finds secrets and personal info, mask() swaps them for labels such as [EMAIL_1],
+ * restore() puts the real values back into an AI's reply.
+ */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.PasteSafeEngine = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var VERSION = '0.1.0';
+
+  // Categories the user can switch on or off.
+  var CATEGORIES = ['apikey', 'privatekey', 'password', 'email', 'phone', 'ip', 'path', 'postal', 'mynumber', 'bank', 'card', 'entropy'];
+
+  // Label type -> category.
+  var TYPES = {
+    API_KEY: 'apikey', TOKEN: 'apikey', AWS_KEY: 'apikey', JWT: 'apikey',
+    PRIVATE_KEY: 'privatekey',
+    PASSWORD: 'password', CREDENTIAL: 'password',
+    EMAIL: 'email', PHONE: 'phone', IP: 'ip', MAC: 'ip', USER: 'path',
+    POSTAL: 'postal', MYNUMBER: 'mynumber', ACCOUNT: 'bank', CARD: 'card',
+    SECRET: 'entropy', CUSTOM: 'custom', MANUAL: 'manual'
+  };
+  var TYPE_NAMES = Object.keys(TYPES);
+  var COMPRESSED = {};
+  TYPE_NAMES.forEach(function (t) { COMPRESSED[t.replace(/_/g, '')] = t; });
+
+  var STYLES = {
+    square: function (k) { return '[' + k + ']'; },
+    angle: function (k) { return '<' + k + '>'; },
+    curly: function (k) { return '{{' + k + '}}'; }
+  };
+
+  // ---------- helpers ----------
+
+  // Full-width ASCII (U+FF01..U+FF5E) -> ASCII and U+3000 -> space. Same length, so indexes stay valid.
+  function normalize(text) {
+    var out = '';
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charCodeAt(i);
+      if (c >= 0xFF01 && c <= 0xFF5E) out += String.fromCharCode(c - 0xFEE0);
+      else if (c === 0x3000) out += ' ';
+      else out += text[i];
+    }
+    return out;
+  }
+
+  function digitsOf(s) { return s.replace(/\D/g, ''); }
+
+  function luhnValid(num) {
+    var d = digitsOf(num);
+    if (d.length < 14 || d.length > 19) return false;
+    if (/^(\d)\1+$/.test(d)) return false;
+    var sum = 0, dbl = false;
+    for (var i = d.length - 1; i >= 0; i--) {
+      var x = d.charCodeAt(i) - 48;
+      if (dbl) { x *= 2; if (x > 9) x -= 9; }
+      sum += x; dbl = !dbl;
+    }
+    return sum % 10 === 0;
+  }
+
+  // My Number check digit (総務省令第85号 第5条):
+  // 11 - (sum of Pn*Qn mod 11); 0 when the remainder is 0 or 1.
+  // Pn: n-th digit counted from the right of the first 11 digits. Qn: n+1 (n<=6), n-5 (n>=7).
+  function myNumberCheckDigit(d11) {
+    var sum = 0;
+    for (var n = 1; n <= 11; n++) {
+      var p = d11.charCodeAt(11 - n) - 48;
+      var q = n <= 6 ? n + 1 : n - 5;
+      sum += p * q;
+    }
+    var r = sum % 11;
+    return r <= 1 ? 0 : 11 - r;
+  }
+  function myNumberValid(num) {
+    var d = digitsOf(num);
+    if (d.length !== 12) return false;
+    return myNumberCheckDigit(d.slice(0, 11)) === d.charCodeAt(11) - 48;
+  }
+
+  function shannon(s) {
+    var freq = {}, i, h = 0;
+    for (i = 0; i < s.length; i++) freq[s[i]] = (freq[s[i]] || 0) + 1;
+    for (var k in freq) { var p = freq[k] / s.length; h -= p * Math.log(p) / Math.LN2; }
+    return h;
+  }
+
+  var PLACEHOLDER_VALUE = /^(?:x{3,}|\*{3,}|\.{3,}|-{3,}|#{3,}|null|none|nil|true|false|undefined|empty|changeme|change_me|password|passwd|secret|token|example|dummy|sample|test|redacted|hidden|masked|your[_\-]?\w*|my[_\-]?\w*|<[^>]*>?|\$\{?[\w.]*\}?|\{\{.*|%[\w]+%?|process\.env.*|os\.environ.*|env\(.*)$/i;
+  var LABEL_LIKE = /^[\[<{(]*[A-Z][A-Z_]*_\d+[\]>})]*$/;
+
+  function lineContextBefore(text, start, len) {
+    return text.slice(Math.max(0, start - len), start);
+  }
+
+  // ---------- rules (higher in the list = higher priority) ----------
+  // re must use the 'g' and 'd' flags. group: which capture group is the sensitive part (0 = whole match).
+  var RULES = [
+    { id: 'private-key', type: 'PRIVATE_KEY', re: /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/gd },
+    { id: 'anthropic', type: 'API_KEY', re: /(?<![A-Za-z0-9_\-])sk-ant-[A-Za-z0-9_\-]{20,}/gd },
+    { id: 'openai', type: 'API_KEY', re: /(?<![A-Za-z0-9_\-])sk-(?:proj-|svcacct-|admin-)?[A-Za-z0-9_\-]{20,}/gd },
+    { id: 'xai', type: 'API_KEY', re: /(?<![A-Za-z0-9_\-])xai-[A-Za-z0-9_\-]{20,}/gd },
+    { id: 'github', type: 'TOKEN', re: /(?<![A-Za-z0-9_])(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})/gd },
+    { id: 'gitlab', type: 'TOKEN', re: /(?<![A-Za-z0-9_\-])glpat-[A-Za-z0-9_\-]{20,}/gd },
+    { id: 'slack', type: 'TOKEN', re: /(?<![A-Za-z0-9_\-])xox[abprs]-[A-Za-z0-9\-]{10,}/gd },
+    { id: 'stripe', type: 'API_KEY', re: /(?<![A-Za-z0-9_])(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{16,}/gd },
+    { id: 'google', type: 'API_KEY', re: /(?<![A-Za-z0-9_\-])AIza[0-9A-Za-z_\-]{35}(?![A-Za-z0-9_\-])/gd },
+    { id: 'aws-access-key', type: 'AWS_KEY', re: /(?<![A-Za-z0-9])(?:AKIA|ASIA)[A-Z0-9]{16}(?![A-Za-z0-9])/gd },
+    { id: 'aws-secret', type: 'AWS_KEY', group: 1, re: /aws_secret_access_key["']?\s*[:=]\s*["']?([A-Za-z0-9\/+]{40})(?![A-Za-z0-9\/+])/gid },
+    { id: 'jwt', type: 'JWT', re: /(?<![A-Za-z0-9_\-])eyJ[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}/gd },
+    { id: 'bearer', type: 'TOKEN', group: 1, re: /\bBearer\s+([A-Za-z0-9\-._~+\/]{16,}=*)/gd },
+    { id: 'url-credentials', type: 'CREDENTIAL', group: 1, re: /\b[a-zA-Z][a-zA-Z0-9+.\-]*:\/\/([^\s:\/@"'<>]+:[^\s@\/"'<>]+)@/gd,
+      check: function (v) { var pw = v.slice(v.indexOf(':') + 1); return !PLACEHOLDER_VALUE.test(pw); } },
+    { id: 'password-context', type: 'PASSWORD', group: 1,
+      re: /(?<![A-Za-z0-9])(?:password|passwd|passphrase|pwd|pass|secret|client[_\-]?secret|api[_\-]?key|apikey|access[_\-]?token|auth[_\-]?token|refresh[_\-]?token|token|パスワード|暗証番号)["']?[ \t]*[:=][ \t]*["']?([^\s"'\x60,;<>(){}\[\]]{4,})/gid,
+      check: function (v) { return !PLACEHOLDER_VALUE.test(v) && !LABEL_LIKE.test(v) && !/^\d{1,6}$/.test(v); } },
+    { id: 'email', type: 'EMAIL', re: /(?<![A-Za-z0-9._%+\-])[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}(?![A-Za-z0-9\-])/gd,
+      check: function (v) { return !/@(?:[\w\-]+\.)*example\.(?:com|org|net)$/i.test(v) && !/@example$/i.test(v); } },
+    { id: 'card', type: 'CARD', re: /(?<![\d\-])(?:\d[ \-]?){12,18}\d(?![\d\-])/gd, check: luhnValid },
+    { id: 'mynumber', type: 'MYNUMBER', re: /(?<![\d\-])\d{4}[ \-]?\d{4}[ \-]?\d{4}(?![\d\-])/gd,
+      check: function (v) { return myNumberValid(v); },
+      maybe: function (v, text, start) {
+        var ctx = /マイナンバー|個人番号|my\s*number/i.test(lineContextBefore(text, start, 30));
+        var grouped = /[ \-]/.test(v);
+        return !(ctx || grouped);
+      } },
+    { id: 'phone-jp', type: 'PHONE', re: /(?<![\d\-+.])(?:\+81[ \-]?\(?0?\d{1,4}\)?[ \-]?\d{1,4}[ \-]|(?:\(0\d{1,4}\) ?|0\d{1,4}-)\d{1,4}-)\d{3,4}(?![\d\-.])/gd,
+      check: function (v) {
+        var d = digitsOf(v);
+        if (/^\+81/.test(v)) { d = d.slice(2).replace(/^0/, ''); return d.length === 9 || d.length === 10; }
+        return d.charAt(0) === '0' && (d.length === 10 || d.length === 11);
+      } },
+    { id: 'phone-jp-mobile', type: 'PHONE', re: /(?<!\d)0[789]0\d{8}(?!\d)/gd },
+    { id: 'phone-context', type: 'PHONE', group: 1, re: /(?:tel|phone|fax|電話|携帯)[^\d\n]{0,8}(0\d{9,10})(?!\d)/gid },
+    { id: 'phone-us', type: 'PHONE', re: /(?<![\w+)])(?:\+1[ \-.]?)?\(\d{3}\) ?\d{3}-\d{4}(?!\d)/gd },
+    { id: 'phone-intl', type: 'PHONE', re: /(?<![\w+])\+(?!81)\d{1,3}[ \-.]?(?:\(\d{1,4}\)[ \-.]?)?\d{1,4}(?:[ \-.]\d{2,4}){1,4}(?!\d)/gd,
+      check: function (v) { var n = digitsOf(v).length; return n >= 8 && n <= 15; } },
+    { id: 'mac', type: 'MAC', re: /(?<![0-9A-Fa-f:\-])[0-9A-Fa-f]{2}(?:([:\-])[0-9A-Fa-f]{2})(?:\1[0-9A-Fa-f]{2}){4}(?![0-9A-Fa-f:\-])/gd },
+    { id: 'ipv4', type: 'IP', re: /(?<![\d.vV])(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?![\d]|\.\d)/gd,
+      check: function (v) { return !/^(?:127\.|0\.0\.0\.0$|255\.)/.test(v); } },
+    { id: 'ipv6', type: 'IP', re: /(?<![0-9A-Fa-f:])(?:(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}|(?:[0-9A-Fa-f]{1,4}:){1,6}:(?:[0-9A-Fa-f]{1,4}:){0,5}[0-9A-Fa-f]{1,4})(?![0-9A-Fa-f:])/gd,
+      check: function (v) { return v !== '::1' && /[a-fA-F]/.test(v) || /::/.test(v) && v.split(':').length >= 4; } },
+    { id: 'user-path', type: 'USER', group: 1,
+      re: /(?:\/home\/|\/Users\/|\b[A-Za-z]:(?:\\{1,2}|\/)(?:Users|Documents and Settings)(?:\\{1,2}|\/))([^\/\\\s"'<>:|*?]+)/gd,
+      check: function (v) { return !/^(?:Public|Shared|Default|Default User|All Users|user|username|USERNAME|you|me|name|yourname|your_name|<[^>]*>|%\w+%|\$\w+|\$\{\w+\}|\.\.\.|\*)$/i.test(v); } },
+    { id: 'postal', type: 'POSTAL', group: 1, re: /(?:〒|郵便番号|postal\s*code|zip\s*code|zip)[ \t]*[:]?[ \t]*(\d{3}-?\d{4})(?!\d)/gid },
+    { id: 'postal-address', type: 'POSTAL', group: 1, re: /(?<![\d\-])(\d{3}-\d{4})(?![\d\-])(?=[ \t]*(?:東京都|北海道|(?:京都|大阪)府|[^\s\d]{2,3}県))/gd },
+    { id: 'bank', type: 'ACCOUNT', group: 1, re: /(?:口座番号|口座|普通預金|普通|当座|account\s*(?:no\.?|number|#))[ \t:#]*(?:[^\d\n]{0,8})?(?<!\d)(\d{7})(?!\d)/gid },
+    { id: 'entropy', type: 'SECRET', maybe: true,
+      re: /(?<![A-Za-z0-9_\-+\/=])[A-Za-z0-9_\-+\/=]{24,}(?![A-Za-z0-9_\-+\/=])/gd,
+      check: function (v, text, start) {
+        if (/(?:^|[^A-Za-z0-9])sha(?:256|384|512)-$/.test(text.slice(Math.max(0, start - 8), start))) return false;
+        if (/^sha(?:256|384|512)-/i.test(v)) return false;
+        var segs = v.split(/[\-_]/);
+        if (segs.length >= 3 && segs.every(function (x) { return x.length <= 10; })) return false;
+        if (v.indexOf('/') >= 0 && (v.charAt(0) === '/' || v.indexOf('//') >= 0 || /\/[a-z]{2,}\//.test(v))) return false;
+        var up = (v.match(/[A-Z]/g) || []).length, lo = (v.match(/[a-z]/g) || []).length, di = (v.match(/\d/g) || []).length;
+        return up >= 2 && lo >= 2 && di >= 3 && shannon(v) >= 4.0;
+      } }
+  ];
+
+  function ruleCategory(rule) { return TYPES[rule.type]; }
+
+  function defaultOptions() {
+    var cats = {};
+    CATEGORIES.forEach(function (c) { cats[c] = true; });
+    return { categories: cats, alwaysHide: [], neverHide: [], manual: [], ignore: [], style: 'square' };
+  }
+
+  function mergeOptions(o) {
+    var d = defaultOptions();
+    if (!o) return d;
+    if (o.categories) for (var k in o.categories) d.categories[k] = !!o.categories[k];
+    ['alwaysHide', 'neverHide', 'manual', 'ignore'].forEach(function (k) { if (Array.isArray(o[k])) d[k] = o[k].slice(); });
+    if (o.style && STYLES[o.style]) d.style = o.style;
+    return d;
+  }
+
+  function cleanList(list) {
+    var seen = {}, out = [];
+    (list || []).forEach(function (w) {
+      w = String(w == null ? '' : w).replace(/\r/g, '');
+      if (!w.trim()) return;
+      w = w.trim();
+      if (!seen[w]) { seen[w] = 1; out.push(w); }
+    });
+    return out.sort(function (a, b) { return b.length - a.length; });
+  }
+
+  // Finds the spans to hide. Returns [{start, end, value, type, category, rule, maybe}] sorted by start.
+  function detect(text, options) {
+    var opt = mergeOptions(options);
+    text = String(text == null ? '' : text);
+    var norm = normalize(text);
+    var taken = new Uint8Array(text.length);
+    var spans = [];
+    var never = {};
+    cleanList(opt.neverHide).concat(cleanList(opt.ignore)).forEach(function (w) { never[w.toLowerCase()] = 1; });
+
+    function free(s, e) { for (var i = s; i < e; i++) if (taken[i]) return false; return true; }
+    function take(s, e, info) {
+      if (e <= s || !free(s, e)) return false;
+      var value = text.slice(s, e);
+      if (never[value.toLowerCase()] || never[value.trim().toLowerCase()]) return false;
+      for (var i = s; i < e; i++) taken[i] = 1;
+      info.start = s; info.end = e; info.value = value;
+      spans.push(info);
+      return true;
+    }
+    function exact(list, type, category, rule) {
+      cleanList(list).forEach(function (w) {
+        var from = 0, i;
+        while ((i = text.indexOf(w, from)) >= 0) {
+          take(i, i + w.length, { type: type, category: category, rule: rule, maybe: false });
+          from = i + w.length;
+        }
+      });
+    }
+
+    // 1) the user's own choices first
+    exact(opt.manual, 'MANUAL', 'manual', 'manual');
+    exact(opt.alwaysHide, 'CUSTOM', 'custom', 'always-hide');
+
+    // 2) built-in rules in priority order
+    for (var r = 0; r < RULES.length; r++) {
+      var rule = RULES[r];
+      var cat = ruleCategory(rule);
+      if (!opt.categories[cat]) continue;
+      rule.re.lastIndex = 0;
+      var m;
+      while ((m = rule.re.exec(norm)) !== null) {
+        if (m[0].length === 0) { rule.re.lastIndex++; continue; }
+        var g = rule.group || 0;
+        if (!m.indices || !m.indices[g]) continue;
+        var s = m.indices[g][0], e = m.indices[g][1];
+        var v = norm.slice(s, e);
+        if (rule.check && !rule.check(v, norm, s)) continue;
+        var maybe = typeof rule.maybe === 'function' ? rule.maybe(v, norm, s) : !!rule.maybe;
+        take(s, e, { type: rule.type, category: cat, rule: rule.id, maybe: maybe });
+      }
+    }
+    spans.sort(function (a, b) { return a.start - b.start; });
+    return spans;
+  }
+
+  // ---------- sessions and labels ----------
+
+  function createSession() {
+    return { byValue: new Map(), byLabel: new Map(), counters: {}, reserved: {}, lastLabels: [], style: 'square' };
+  }
+
+  function sessionSize(session) { return session.byLabel.size; }
+
+  function clearSession(session) {
+    session.byValue.clear(); session.byLabel.clear();
+    session.counters = {}; session.reserved = {}; session.lastLabels = [];
+  }
+
+  function formatLabel(key, style) { return (STYLES[style] || STYLES.square)(key); }
+
+  // Labels already written in the user's text are never reused, so restore cannot touch them.
+  function reserveExisting(session, text) {
+    var re = /([A-Z][A-Z_]*?)_(\d{1,6})(?!\d)/g, m;
+    while ((m = re.exec(text)) !== null) {
+      var t = m[1];
+      if (!TYPES[t]) continue;
+      var n = parseInt(m[2], 10);
+      var key = t + '_' + n;
+      if (session.byLabel.has(key)) continue;
+      (session.reserved[t] = session.reserved[t] || {})[n] = 1;
+    }
+  }
+
+  function labelFor(session, type, value) {
+    var vk = type + '\u0001' + value;
+    var key = session.byValue.get(vk);
+    if (key) return key;
+    var n = session.counters[type] || 0;
+    var res = session.reserved[type] || {};
+    do { n++; } while (res[n]);
+    session.counters[type] = n;
+    key = type + '_' + n;
+    session.byValue.set(vk, key);
+    session.byLabel.set(key, { type: type, n: n, value: value });
+    return key;
+  }
+
+  // Masks the text. The session keeps label <-> value pairs in memory only.
+  function mask(text, options, session) {
+    var opt = mergeOptions(options);
+    session = session || createSession();
+    session.style = opt.style;
+    text = String(text == null ? '' : text);
+    reserveExisting(session, normalize(text));
+    var spans = detect(text, opt);
+    var out = '', pos = 0, used = [], usedSet = {};
+    var maskedSpans = [];
+    spans.forEach(function (sp) {
+      var key = labelFor(session, sp.type, sp.value);
+      var label = formatLabel(key, opt.style);
+      out += text.slice(pos, sp.start);
+      var mStart = out.length;
+      out += label;
+      pos = sp.end;
+      sp.key = key; sp.label = label;
+      maskedSpans.push({ start: mStart, end: out.length, key: key, label: label, type: sp.type, category: sp.category, maybe: sp.maybe });
+      if (!usedSet[key]) { usedSet[key] = 1; used.push(key); }
+    });
+    out += text.slice(pos);
+    session.lastLabels = used;
+    var counts = {};
+    spans.forEach(function (sp) { var c = sp.maybe ? 'maybe' : sp.category; counts[c] = (counts[c] || 0) + 1; });
+    return { masked: out, spans: spans, maskedSpans: maskedSpans, labels: used, counts: counts };
+  }
+
+  // ---------- restore ----------
+
+  var OPEN = '(\\\\?(?:\\{\\{|[\\[<{(【〈《「『]))';
+  var CLOSE = '(\\\\?(?:\\}\\}|[\\]>})】〉》」』]))';
+  var TYPE_ALT = TYPE_NAMES.slice().sort(function (a, b) { return b.length - a.length; })
+    .map(function (t) { return t.split('_').join('(?:\\\\?[_\\- ])?'); }).join('|');
+  var RESTORE_SRC = '(?:' + OPEN + '[ \\t]*)?(?<![A-Za-z0-9_])(' + TYPE_ALT + ')(\\\\?[_\\-]|[ \\t]+|)0*(\\d{1,6})(?![0-9])(?:[ \\t]*' + CLOSE + ')?';
+  var UNKNOWN_RE = /[\[<{(【]\s*([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_\d{1,6})\s*[\]>})】]/g;
+
+  // Puts real values back. Never guesses: a label that is not in this session is reported, not replaced.
+  function restore(reply, session) {
+    reply = String(reply == null ? '' : reply);
+    session = session || createSession();
+    var norm = normalize(reply);
+    var re = new RegExp(RESTORE_SRC, 'gid');
+    var hits = [], m;
+    while ((m = re.exec(norm)) !== null) {
+      var open = m[1], typeText = m[2], sep = m[3], num = m[4], close = m[5];
+      var bracketed = !!(open && close);
+      var sepIsLoose = sep === '' || /^[ \t]+$/.test(sep);
+      if (sepIsLoose && !bracketed) continue;
+      var type = COMPRESSED[typeText.toUpperCase().replace(/[^A-Z]/g, '')];
+      if (!type) continue;
+      var key = type + '_' + parseInt(num, 10);
+      var s, e;
+      if (bracketed) {
+        s = m.index; e = m.index + m[0].length;
+        // A backslash counts as a Markdown escape only when both brackets are escaped (\[EMAIL\_1\]).
+        // Otherwise it belongs to the text, for example a Windows path C:\Users\[USER_1].
+        var oEsc = open.charAt(0) === '\\', cEsc = close.charAt(0) === '\\';
+        if (oEsc && !cEsc) s += 1;
+      }
+      else { s = m.indices[2][0]; e = m.indices[4][1]; }
+      var found = reply.slice(s, e);
+      var entry = session.byLabel.get(key);
+      var upperExact = /^[A-Z_]+$/.test(typeText) && (sep === '_' || bracketed);
+      if (!entry) {
+        if (bracketed || upperExact) hits.push({ start: s, end: e, found: found, key: key, known: false });
+        continue;
+      }
+      hits.push({ start: s, end: e, found: found, key: key, known: true, value: entry.value,
+        exact: found === formatLabel(key, session.style) });
+    }
+    var out = '', pos = 0, restored = [], fixed = [], unknown = [], seen = {};
+    hits.forEach(function (h) {
+      if (!h.known) { unknown.push({ found: h.found, key: h.key }); return; }
+      out += reply.slice(pos, h.start);
+      var st = out.length;
+      out += h.value;
+      pos = h.end;
+      restored.push({ start: st, end: out.length, key: h.key, found: h.found, exact: h.exact });
+      if (!h.exact) fixed.push({ found: h.found, key: h.key });
+      seen[h.key] = 1;
+    });
+    out += reply.slice(pos);
+    // Label-like text with a type we do not know, for example [NAME_1] invented by the AI.
+    var um;
+    UNKNOWN_RE.lastIndex = 0;
+    while ((um = UNKNOWN_RE.exec(norm)) !== null) {
+      var us = um.index, ue = um.index + um[0].length;
+      var overlaps = hits.some(function (h) { return h.start < ue && us < h.end; });
+      if (!overlaps) unknown.push({ found: reply.slice(us, ue), key: um[1] });
+    }
+    var missing = (session.lastLabels || []).filter(function (k) { return !seen[k]; });
+    return { text: out, restored: restored, fixed: fixed, unknown: unknown, missing: missing };
+  }
+
+  return {
+    VERSION: VERSION, CATEGORIES: CATEGORIES, TYPES: TYPES, RULES: RULES,
+    normalize: normalize, luhnValid: luhnValid, myNumberCheckDigit: myNumberCheckDigit, myNumberValid: myNumberValid,
+    shannon: shannon, defaultOptions: defaultOptions,
+    detect: detect, mask: mask, restore: restore,
+    createSession: createSession, clearSession: clearSession, sessionSize: sessionSize, formatLabel: formatLabel
+  };
+});
+
+/* paste-safe UI text (Japanese / English) */
+var PS_TEXT = {
+  ja: {
+    title: 'paste-safe',
+    tagline: 'AIに貼る前に、APIキーや個人情報を「ラベル」に置き換え、AIの返事を元に戻します。',
+    privacy: 'このページは通信しません。対応表はこのタブのメモリだけにあり、閉じると消えます。',
+    langLabel: '表示言語',
+    s1: '① 元の文章を貼り付ける',
+    s1Help: 'ログ、エラー、設定ファイル、メールの下書きなどをそのまま貼り付けてください。',
+    inputPh: 'ここに貼り付け（例：エラーログ）',
+    sample: 'サンプルを試す',
+    maskBtn: 'マスクする（確認だけ）',
+    s2: '② 置き換えた箇所を確認する',
+    s2Help: '色のついた部分が置き換わります。クリックすると、その項目は隠さなくなります。隠し忘れがあれば、その文字を選んで「選択範囲を隠す」を押してください。',
+    hideSel: '選択範囲を隠す',
+    resetIgnore: '隠すのをやめた項目を元に戻す',
+    outLabel: 'AIに貼る文章（このままコピーされます）',
+    copyMasked: 'マスクしてコピー',
+    checkNote: 'コピーする前に、残っている秘密情報がないか必ず目で確認してください。',
+    s3: '③ AIの返事を貼り付ける',
+    s3Help: 'AIの返事をそのまま貼り付けます。[EMAIL_1] のようなラベルが元の値に戻ります。',
+    replyPh: 'ここにAIの返事を貼り付け',
+    sampleReply: 'サンプルの返事を入れる',
+    sampleReplyNote: 'サンプルの返事には、AIがラベルを書き換えた例・知らないラベル・返事に出てこないラベルをわざと入れています。',
+    s4: '④ 元に戻した文章',
+    copyRestored: '元に戻してコピー',
+    advanced: '詳細設定（検出する種類・自分で決める言葉・ラベルの形）',
+    catTitle: '検出する種類',
+    cat_apikey: 'APIキー・トークン（xai- / sk- / ghp_ / AKIA / JWT / Bearer など）',
+    cat_privatekey: '秘密鍵（BEGIN … PRIVATE KEY）',
+    cat_password: 'パスワード（password=… や URL の user:pass@）',
+    cat_email: 'メールアドレス',
+    cat_phone: '電話番号（日本・海外）',
+    cat_ip: 'IPアドレス・MACアドレス',
+    cat_path: 'パソコンのユーザー名（C:\\Users\\名前 、/home/名前 など）',
+    cat_postal: '郵便番号（〒や「郵便番号」の近く）',
+    cat_mynumber: 'マイナンバー（12桁・検査用数字で確認）',
+    cat_bank: '口座番号らしい7桁（「口座」「普通」などの近く）',
+    cat_card: 'クレジットカード番号（Luhnチェックで確認）',
+    cat_entropy: 'ランダムに見える長い文字列（「もしかして」の色で表示）',
+    alwaysHide: 'いつも隠す言葉（1行に1つ。会社名・人の名前など）',
+    neverHide: '隠さない言葉（1行に1つ）',
+    styleLabel: 'ラベルの形',
+    shield: '画面共有モード（画面上の元の値を ●●● で隠す）',
+    clear: 'すべて消去（メモリ解放）',
+    mem: function (n) { return '対応表：このタブのメモリ内だけ・' + n + '件'; },
+    found: function (s) { return '見つけたもの：' + (s || 'なし'); },
+    names: { apikey: 'APIキー', privatekey: '秘密鍵', password: 'パスワード', email: 'メール', phone: '電話', ip: 'IP/MAC', path: 'ユーザー名', postal: '郵便番号', mynumber: 'マイナンバー', bank: '口座', card: 'カード', maybe: 'もしかして', custom: 'いつも隠す', manual: '手動' },
+    copied: 'コピーしました。',
+    copyFail: 'コピーできませんでした。文章を選択したので、Ctrl+C（Macは ⌘+C）でコピーしてください。',
+    nothingToMask: '①に文章を貼り付けてください。',
+    nothingFound: '自動では何も見つかりませんでした。隠したい部分があれば、②で選んで「選択範囲を隠す」を押してください。',
+    masked: function (n) { return n + '件を置き換えました。②で確認してください。'; },
+    unmasked: function (v) { return '「' + v + '」を隠すのをやめました。'; },
+    selectFirst: '②の上の欄で、隠したい文字をマウスで選んでから押してください。',
+    manualAdded: function (v) { return '「' + v + '」を隠しました。'; },
+    noReply: '③にAIの返事を貼り付けてください。',
+    noMap: '対応表が空です（ページを開き直すと消えます）。①からもう一度マスクしてください。',
+    restoredMsg: function (n) { return n + '件を元に戻しました。'; },
+    repFixed: 'AIが書き換えていたラベル（直して戻しました）',
+    repUnknown: '戻せなかったラベル（この対応表にありません。推測では戻しません）',
+    repMissing: 'AIの返事に出てこなかったラベル（参考）',
+    repOk: '戻せなかったラベルはありません。',
+    cleared: 'すべて消去しました。対応表もメモリから消えました。',
+    clearedClip: 'すべて消去しました。このページでコピーした内容も、クリップボードから消しました。',
+    ignoredCount: function (n) { return '（' + n + '件）'; },
+    hiddenValue: '●●●',
+    discTitle: '免責',
+    disc: 'paste-safe は現状のまま（as is）無保証で提供します。パターンによる検出は100%ではなく、見逃しや誤検出がありえます。技術、キーの形式、ルールは変わるため、絶対はありません。AIに貼り付ける前に、必ずご自身の目で結果を確認してください。本ツールの利用による損害、データの消失、APIキーなど秘密情報の漏えい、それらに起因する請求について、作者は一切責任を負いません。',
+    footer: 'paste-safe v{v} ・ MITライセンス ・ github.com/proofgauge/paste-safe',
+    tip: function (label, cat) { return label + '（' + cat + '）クリックで隠すのをやめる'; },
+    sampleText: function (k) {
+      return '[2026-12-12 10:15:42] ERROR 認証に失敗しました\n' +
+        '  api_key=' + k + '\n' +
+        '  担当: yamada.taro@example-shop.test / 090-1234-5678\n' +
+        '  ログ: C:\\Users\\yamada\\projects\\shop\\app.log\n' +
+        '  接続元IP: 192.168.10.25\n' +
+        'メモ: マイナンバー 1234 5678 9018（総務省令の計算例で、実在しない番号です）\n' +
+        '※このサンプルの値はすべて架空です。';
+    },
+    sampleReplyText: function (L) {
+      return '原因は ' + L.key + ' の権限不足のようです。\n' +
+        '1. ' + L.emailLower + ' さんに、キーの再発行を依頼してください。\n' +
+        '2. 電話（' + L.phoneJp + '）で確認できる場合は、そちらが早いです。\n' +
+        '3. ' + L.pathSpaced + ' のフォルダにある app.log を確認してください。\n' +
+        '4. [NAME_1] さんにも共有しておくと安心です。';
+    }
+  },
+  en: {
+    title: 'paste-safe',
+    tagline: 'Before you paste into an AI chat, swap API keys and personal info for labels. Then put the real values back into the AI\'s reply.',
+    privacy: 'This page makes no network requests. The label table lives only in this tab\'s memory and is gone when you close it.',
+    langLabel: 'Language',
+    s1: '1. Paste your text',
+    s1Help: 'Paste logs, errors, config files or a draft message as they are.',
+    inputPh: 'Paste here (for example an error log)',
+    sample: 'Try sample',
+    maskBtn: 'Mask (preview only)',
+    s2: '2. Check what will be hidden',
+    s2Help: 'Colored parts will be replaced. Click one to stop hiding it. If something was missed, select it with the mouse and press "Hide selection".',
+    hideSel: 'Hide selection',
+    resetIgnore: 'Hide the items I un-hid again',
+    outLabel: 'Text for the AI (copied exactly like this)',
+    copyMasked: 'Mask & copy',
+    checkNote: 'Before copying, always check with your own eyes that no secret is left.',
+    s3: '3. Paste the AI\'s reply',
+    s3Help: 'Paste the AI\'s reply as it is. Labels such as [EMAIL_1] turn back into the real values.',
+    replyPh: 'Paste the AI\'s reply here',
+    sampleReply: 'Insert sample reply',
+    sampleReplyNote: 'The sample reply deliberately contains labels the AI changed, an unknown label, and a label the AI left out.',
+    s4: '4. Restored text',
+    copyRestored: 'Restore & copy',
+    advanced: 'Advanced (what to detect, your own words, label style)',
+    catTitle: 'What to detect',
+    cat_apikey: 'API keys and tokens (xai- / sk- / ghp_ / AKIA / JWT / Bearer ...)',
+    cat_privatekey: 'Private keys (BEGIN ... PRIVATE KEY)',
+    cat_password: 'Passwords (password=... and user:pass@ in URLs)',
+    cat_email: 'Email addresses',
+    cat_phone: 'Phone numbers (Japan and international)',
+    cat_ip: 'IP and MAC addresses',
+    cat_path: 'Computer user names (C:\\Users\\name, /home/name ...)',
+    cat_postal: 'Japanese postal codes (near 〒 or "postal code")',
+    cat_mynumber: 'Japanese My Number (12 digits, check digit verified)',
+    cat_bank: '7-digit bank-account-like numbers (near "口座", "account no.")',
+    cat_card: 'Credit card numbers (Luhn check)',
+    cat_entropy: 'Long random-looking strings (shown in the "maybe" color)',
+    alwaysHide: 'Always hide (one per line: company names, people\'s names ...)',
+    neverHide: 'Never hide (one per line)',
+    styleLabel: 'Label style',
+    shield: 'Screen-share mode (show ●●● instead of real values on screen)',
+    clear: 'Clear everything (free memory)',
+    mem: function (n) { return 'Label table: in this tab\'s memory only, ' + n + ' item' + (n === 1 ? '' : 's'); },
+    found: function (s) { return 'Found: ' + (s || 'nothing'); },
+    names: { apikey: 'API key', privatekey: 'private key', password: 'password', email: 'email', phone: 'phone', ip: 'IP/MAC', path: 'user name', postal: 'postal code', mynumber: 'My Number', bank: 'account', card: 'card', maybe: 'maybe', custom: 'always hide', manual: 'manual' },
+    copied: 'Copied.',
+    copyFail: 'Could not copy. The text is selected, so press Ctrl+C (Cmd+C on a Mac).',
+    nothingToMask: 'Paste some text into step 1 first.',
+    nothingFound: 'Nothing was found automatically. To hide something, select it in step 2 and press "Hide selection".',
+    masked: function (n) { return n + ' item' + (n === 1 ? '' : 's') + ' replaced. Check them in step 2.'; },
+    unmasked: function (v) { return 'Stopped hiding "' + v + '".'; },
+    selectFirst: 'Select the text you want to hide in the upper box of step 2 first.',
+    manualAdded: function (v) { return 'Now hiding "' + v + '".'; },
+    noReply: 'Paste the AI\'s reply into step 3 first.',
+    noMap: 'The label table is empty (it is erased when the page reloads). Mask your text again from step 1.',
+    restoredMsg: function (n) { return n + ' label' + (n === 1 ? '' : 's') + ' restored.'; },
+    repFixed: 'Labels the AI changed (fixed and restored)',
+    repUnknown: 'Labels that could not be restored (not in this table; never guessed)',
+    repMissing: 'Labels that did not appear in the reply (for your information)',
+    repOk: 'No labels were left unrestored.',
+    cleared: 'Everything was cleared, including the label table in memory.',
+    clearedClip: 'Everything was cleared. What this page copied was also removed from the clipboard.',
+    ignoredCount: function (n) { return '(' + n + ')'; },
+    hiddenValue: '●●●',
+    discTitle: 'Disclaimer',
+    disc: 'paste-safe is provided "as is", without warranty of any kind. Pattern-based detection is never 100%: it can miss items or flag harmless text. Technology, key formats and rules change, so nothing is absolute. Always check the result with your own eyes before pasting it into an AI chat. The author accepts no liability for any damage, data loss, leaked API keys or other secrets, or any resulting claims.',
+    footer: 'paste-safe v{v} · MIT License · github.com/proofgauge/paste-safe',
+    tip: function (label, cat) { return label + ' (' + cat + ') click to stop hiding'; },
+    sampleText: function (k) {
+      return '[2026-12-12 10:15:42] ERROR authentication failed\n' +
+        '  api_key=' + k + '\n' +
+        '  owner: alex.morgan@example-shop.test / +1 (555) 010-4477\n' +
+        '  log: /home/alex/projects/shop/app.log\n' +
+        '  client ip: 192.168.10.25\n' +
+        'note: Japanese My Number 1234 5678 9018 (the official calculation example, not a real number)\n' +
+        'All values in this sample are made up.';
+    },
+    sampleReplyText: function (L) {
+      return 'The error means ' + L.key + ' lacks permission.\n' +
+        '1. Ask ' + L.emailLower + ' to issue a new key.\n' +
+        '2. If you can call (' + L.phoneJp + '), that is faster.\n' +
+        '3. Check app.log in the ' + L.pathSpaced + ' folder.\n' +
+        '4. It may help to tell [NAME_1] too.';
+    }
+  }
+};
+
+/* paste-safe UI. Everything stays in this tab's memory: no storage, no network. */
+(function () {
+  'use strict';
+  var E = window.PasteSafeEngine;
+  var $ = function (id) { return document.getElementById(id); };
+  var state = {
+    lang: (navigator.language || '').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en',
+    session: E.createSession(),
+    ignore: [], manual: [],
+    lastMask: null, lastRestore: null,
+    copiedSomething: false, sampleUsed: false
+  };
+  var CATS = E.CATEGORIES;
+
+  function T() { return PS_TEXT[state.lang]; }
+
+  // Built at run time so the file contains no key-shaped literal. Obviously fake.
+  function sampleKey() { return 'xai-' + 'FAKEdemo' + '0000' + 'NotARealKey' + '9x7Q2sample'; }
+
+  function setText(id, s) { var el = $(id); if (el) el.textContent = s; }
+
+  function buildCats() {
+    var box = $('cats');
+    if (box.childNodes.length) return;
+    CATS.forEach(function (c) {
+      var lab = document.createElement('label');
+      var cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.checked = true; cb.id = 'cat-' + c; cb.setAttribute('data-cat', c);
+      cb.addEventListener('change', rerunIfMasked);
+      var sp = document.createElement('span'); sp.id = 't-cat_' + c;
+      lab.appendChild(cb); lab.appendChild(document.createTextNode(' ')); lab.appendChild(sp);
+      box.appendChild(lab);
+    });
+  }
+
+  function applyLang() {
+    var t = T();
+    document.documentElement.lang = state.lang;
+    ['tagline', 'privacy', 's1', 's1Help', 's2', 's2Help', 'outLabel', 'checkNote', 's3', 's3Help', 'sampleReplyNote', 's4',
+      'advanced', 'catTitle', 'alwaysHide', 'neverHide', 'styleLabel', 'shield', 'discTitle', 'disc'].forEach(function (k) { setText('t-' + k, t[k]); });
+    CATS.forEach(function (c) { setText('t-cat_' + c, t['cat_' + c]); });
+    setText('sample', t.sample); setText('mask', t.maskBtn); setText('hide-selection', t.hideSel);
+    setText('copy-masked', t.copyMasked); setText('sample-reply', t.sampleReply); setText('copy-restored', t.copyRestored);
+    setText('clear', t.clear);
+    $('input').placeholder = t.inputPh; $('reply').placeholder = t.replyPh;
+    $('lang-ja').setAttribute('aria-pressed', String(state.lang === 'ja'));
+    $('lang-en').setAttribute('aria-pressed', String(state.lang === 'en'));
+    $('lang-group').setAttribute('aria-label', t.langLabel);
+    setText('footer', t.footer.replace('{v}', E.VERSION));
+    updateIgnoreButton(); updateMem();
+    if (state.lastMask) renderMask(); 
+    if (state.lastRestore) renderRestore();
+  }
+
+  function options() {
+    var cats = {};
+    CATS.forEach(function (c) { cats[c] = $('cat-' + c).checked; });
+    var lines = function (id) { return $(id).value.split('\n'); };
+    return { categories: cats, alwaysHide: lines('always-hide'), neverHide: lines('never-hide'),
+      manual: state.manual, ignore: state.ignore, style: $('label-style').value };
+  }
+
+  function status(msg) { $('status').textContent = msg || ''; }
+
+  function updateMem() { setText('mem', T().mem(E.sessionSize(state.session))); }
+
+  function updateIgnoreButton() {
+    var b = $('reset-ignore');
+    b.hidden = state.ignore.length === 0;
+    b.textContent = T().resetIgnore + ' ' + T().ignoredCount(state.ignore.length);
+  }
+
+  function catName(sp) { var n = T().names; return sp.maybe ? n.maybe : (n[sp.category] || sp.category); }
+
+  function clearNode(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+
+  function renderMask() {
+    var r = state.lastMask, t = T(), shield = $('shield').checked;
+    var prev = $('preview'), out = $('output');
+    clearNode(prev); clearNode(out);
+    if (!r) { setText('summary', ''); return; }
+    var text = r.source, pos = 0;
+    r.spans.forEach(function (sp, i) {
+      prev.appendChild(document.createTextNode(text.slice(pos, sp.start)));
+      var m = document.createElement('mark');
+      m.className = 'c-' + sp.category + (sp.maybe ? ' maybe' : '');
+      m.textContent = shield ? sp.label : sp.value;
+      m.title = t.tip(sp.label, catName(sp));
+      m.tabIndex = 0;
+      m.setAttribute('role', 'button');
+      m.setAttribute('data-i', String(i));
+      prev.appendChild(m);
+      pos = sp.end;
+    });
+    prev.appendChild(document.createTextNode(text.slice(pos)));
+    pos = 0;
+    r.maskedSpans.forEach(function (sp) {
+      out.appendChild(document.createTextNode(r.masked.slice(pos, sp.start)));
+      var m = document.createElement('mark');
+      m.className = 'c-' + sp.category + (sp.maybe ? ' maybe' : '');
+      m.textContent = r.masked.slice(sp.start, sp.end);
+      out.appendChild(m);
+      pos = sp.end;
+    });
+    out.appendChild(document.createTextNode(r.masked.slice(pos)));
+    var parts = [];
+    Object.keys(r.counts).forEach(function (k) { parts.push((t.names[k] || k) + ' ' + r.counts[k]); });
+    setText('summary', t.found(parts.join(' / ')));
+  }
+
+  function runMask(quiet) {
+    var text = $('input').value;
+    if (!text.trim()) { state.lastMask = null; renderMask(); if (!quiet) status(T().nothingToMask); return null; }
+    var r = E.mask(text, options(), state.session);
+    r.source = text;
+    state.lastMask = r;
+    renderMask(); updateMem();
+    if (!quiet) status(r.spans.length ? T().masked(r.spans.length) : T().nothingFound);
+    return r;
+  }
+
+  function rerunIfMasked() { if (state.lastMask) runMask(true); }
+
+  function copyText(text, fromEl) {
+    function fallback() {
+      var ok = false;
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) { ok = false; }
+      if (ok) { state.copiedSomething = true; status(T().copied); }
+      else {
+        if (fromEl) { var sel = window.getSelection(); var rg = document.createRange(); rg.selectNodeContents(fromEl); sel.removeAllRanges(); sel.addRange(rg); }
+        status(T().copyFail);
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { state.copiedSomething = true; status(T().copied); }, fallback);
+    } else fallback();
+  }
+
+  function selectionInPreview() {
+    var sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return '';
+    var prev = $('preview');
+    var rg = sel.getRangeAt(0);
+    if (!prev.contains(rg.commonAncestorContainer)) return '';
+    return sel.toString().trim();
+  }
+
+  function renderRestore() {
+    var r = state.lastRestore, t = T(), shield = $('shield').checked;
+    var box = $('restored'), rep = $('report');
+    clearNode(box); clearNode(rep);
+    if (!r) return;
+    var pos = 0;
+    r.restored.forEach(function (x) {
+      box.appendChild(document.createTextNode(r.text.slice(pos, x.start)));
+      var m = document.createElement('mark');
+      m.textContent = shield ? t.hiddenValue : r.text.slice(x.start, x.end);
+      m.title = x.key;
+      box.appendChild(m);
+      pos = x.end;
+    });
+    box.appendChild(document.createTextNode(r.text.slice(pos)));
+    function block(cls, title, items) {
+      var d = document.createElement('div'); d.className = cls;
+      var h = document.createElement('h3'); h.textContent = title; d.appendChild(h);
+      if (items) {
+        var ul = document.createElement('ul');
+        items.forEach(function (s) { var li = document.createElement('li'); var c = document.createElement('code'); c.textContent = s[0]; li.appendChild(c); if (s[1]) li.appendChild(document.createTextNode(' → ' + s[1])); ul.appendChild(li); });
+        d.appendChild(ul);
+      }
+      rep.appendChild(d);
+    }
+    if (r.unknown.length) block('bad', t.repUnknown, r.unknown.map(function (u) { return [u.found]; }));
+    else block('ok', t.repOk);
+    if (r.fixed.length) block('warn', t.repFixed, r.fixed.map(function (f) { return [f.found, E.formatLabel(f.key, 'square')]; }));
+    if (r.missing.length) block('warn', t.repMissing, r.missing.map(function (k) { return [E.formatLabel(k, state.session.style)]; }));
+  }
+
+  function runRestore(quiet) {
+    var reply = $('reply').value;
+    if (!reply.trim()) { if (!quiet) status(T().noReply); return null; }
+    if (E.sessionSize(state.session) === 0) { status(T().noMap); }
+    var r = E.restore(reply, state.session);
+    state.lastRestore = r;
+    renderRestore();
+    if (!quiet && E.sessionSize(state.session) > 0) status(T().restoredMsg(r.restored.length));
+    return r;
+  }
+
+  function sampleReplyLabels() {
+    var s = state.session, st = s.style;
+    var find = function (type, pred) {
+      var key = null;
+      s.byLabel.forEach(function (v, k) { if (!key && v.type === type && pred(v.value)) key = k; });
+      return key;
+    };
+    var key = find('API_KEY', function (v) { return v === sampleKey(); }) || 'API_KEY_1';
+    var email = find('EMAIL', function (v) { return /example-shop\.test$/.test(v); }) || 'EMAIL_1';
+    var phone = find('PHONE', function () { return true; }) || 'PHONE_1';
+    var user = find('USER', function () { return true; }) || 'USER_1';
+    return {
+      key: E.formatLabel(key, st),
+      emailLower: email.toLowerCase(),
+      phoneJp: '【' + phone + '】',
+      pathSpaced: '[ ' + user + ' ]'
+    };
+  }
+
+  function clearAll() {
+    ['input', 'reply'].forEach(function (id) { $(id).value = ''; });
+    $('always-hide').value = ''; $('never-hide').value = '';
+    E.clearSession(state.session);
+    state.session = E.createSession();
+    state.ignore = []; state.manual = []; state.lastMask = null; state.lastRestore = null; state.sampleUsed = false;
+    renderMask(); renderRestore(); updateIgnoreButton(); updateMem();
+    $('sample-reply').hidden = true; $('t-sampleReplyNote').hidden = true;
+    var sel = window.getSelection(); if (sel) sel.removeAllRanges();
+    if (state.copiedSomething && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText('').then(function () { state.copiedSomething = false; status(T().clearedClip); }, function () { status(T().cleared); });
+    } else status(T().cleared);
+  }
+
+  function init() {
+    buildCats();
+    $('lang-ja').addEventListener('click', function () { state.lang = 'ja'; applyLang(); });
+    $('lang-en').addEventListener('click', function () { state.lang = 'en'; applyLang(); });
+    $('sample').addEventListener('click', function () {
+      $('input').value = T().sampleText(sampleKey());
+      state.sampleUsed = true;
+      $('sample-reply').hidden = false; $('t-sampleReplyNote').hidden = false;
+      runMask();
+    });
+    $('mask').addEventListener('click', function () { runMask(); });
+    $('copy-masked').addEventListener('click', function () {
+      var r = runMask(true);
+      if (!r) { status(T().nothingToMask); return; }
+      copyText(r.masked, $('output'));
+    });
+    $('preview').addEventListener('click', function (ev) {
+      var m = ev.target.closest ? ev.target.closest('mark') : null;
+      if (!m || !state.lastMask) return;
+      var sp = state.lastMask.spans[+m.getAttribute('data-i')];
+      if (!sp) return;
+      if (sp.category === 'manual') state.manual = state.manual.filter(function (v) { return v !== sp.value; });
+      else state.ignore.push(sp.value);
+      runMask(true); updateIgnoreButton();
+      status(T().unmasked($('shield').checked ? sp.label : sp.value));
+    });
+    $('preview').addEventListener('keydown', function (ev) {
+      if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.tagName === 'MARK') { ev.preventDefault(); ev.target.click(); }
+    });
+    $('hide-selection').addEventListener('mousedown', function (ev) { ev.preventDefault(); });
+    $('hide-selection').addEventListener('click', function () {
+      var v = selectionInPreview();
+      if (!v) { status(T().selectFirst); return; }
+      state.manual.push(v);
+      state.ignore = state.ignore.filter(function (x) { return x !== v; });
+      runMask(true); updateIgnoreButton();
+      status(T().manualAdded($('shield').checked ? '…' : v));
+    });
+    $('reset-ignore').addEventListener('click', function () { state.ignore = []; updateIgnoreButton(); runMask(true); });
+    $('sample-reply').addEventListener('click', function () {
+      if (!state.lastMask) runMask(true);
+      $('reply').value = T().sampleReplyText(sampleReplyLabels());
+      runRestore();
+    });
+    $('copy-restored').addEventListener('click', function () {
+      var r = runRestore(true);
+      if (!r) { status(T().noReply); return; }
+      copyText(r.text, $('restored'));
+    });
+    var inputTimer = null;
+    $('input').addEventListener('input', function () {
+      clearTimeout(inputTimer);
+      inputTimer = setTimeout(function () { if (state.lastMask) runMask(true); }, 300);
+    });
+    ['always-hide', 'never-hide'].forEach(function (id) { $(id).addEventListener('change', rerunIfMasked); });
+    $('label-style').addEventListener('change', function () {
+      // A new label style needs a new table, otherwise old and new labels would mix.
+      E.clearSession(state.session); state.session = E.createSession(); rerunIfMasked();
+    });
+    $('shield').addEventListener('change', function () {
+      document.body.classList.toggle('shield', $('shield').checked); renderMask(); renderRestore();
+    });
+    $('clear').addEventListener('click', clearAll);
+    applyLang();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+</script>
+</body>
+</html>

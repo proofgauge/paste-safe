@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="__CSP__">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>paste-safe</title>
+<style>__STYLE__</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1 id="t-title">paste-safe</h1>
+    <p id="t-tagline" class="tagline"></p>
+  </div>
+  <div class="lang" role="group" id="lang-group">
+    <button type="button" id="lang-ja" class="lang-btn" lang="ja">日本語</button>
+    <button type="button" id="lang-en" class="lang-btn" lang="en">English</button>
+  </div>
+</header>
+<p id="t-privacy" class="privacy"></p>
+
+<main>
+  <section class="step" id="step1">
+    <h2 id="t-s1"></h2>
+    <p id="t-s1Help" class="help"></p>
+    <textarea id="input" spellcheck="false" autocomplete="off" rows="8"></textarea>
+    <div class="row">
+      <button type="button" id="sample" class="btn ghost"></button>
+      <button type="button" id="mask" class="btn"></button>
+    </div>
+  </section>
+
+  <section class="step" id="step2">
+    <h2 id="t-s2"></h2>
+    <p id="t-s2Help" class="help"></p>
+    <div id="preview" class="box preview" aria-live="polite"></div>
+    <p id="summary" class="summary"></p>
+    <div class="row">
+      <button type="button" id="hide-selection" class="btn ghost"></button>
+      <button type="button" id="reset-ignore" class="btn ghost" hidden></button>
+    </div>
+    <p id="t-outLabel" class="label"></p>
+    <pre id="output" class="box output"></pre>
+    <div class="row">
+      <button type="button" id="copy-masked" class="btn primary"></button>
+    </div>
+    <p id="t-checkNote" class="note"></p>
+  </section>
+
+  <section class="step" id="step3">
+    <h2 id="t-s3"></h2>
+    <p id="t-s3Help" class="help"></p>
+    <textarea id="reply" spellcheck="false" autocomplete="off" rows="6"></textarea>
+    <div class="row">
+      <button type="button" id="sample-reply" class="btn ghost" hidden></button>
+    </div>
+    <p id="t-sampleReplyNote" class="note" hidden></p>
+  </section>
+
+  <section class="step" id="step4">
+    <h2 id="t-s4"></h2>
+    <div class="row">
+      <button type="button" id="copy-restored" class="btn primary"></button>
+    </div>
+    <div id="restored" class="box output"></div>
+    <div id="report" class="report" aria-live="polite"></div>
+  </section>
+
+  <details id="advanced" class="advanced">
+    <summary id="t-advanced"></summary>
+    <fieldset>
+      <legend id="t-catTitle"></legend>
+      <div id="cats" class="cats"></div>
+    </fieldset>
+    <div class="lists">
+      <label><span id="t-alwaysHide"></span><textarea id="always-hide" rows="3" spellcheck="false"></textarea></label>
+      <label><span id="t-neverHide"></span><textarea id="never-hide" rows="3" spellcheck="false"></textarea></label>
+    </div>
+    <label class="inline"><span id="t-styleLabel"></span>
+      <select id="label-style">
+        <option value="square">[EMAIL_1]</option>
+        <option value="angle">&lt;EMAIL_1&gt;</option>
+        <option value="curly">{{EMAIL_1}}</option>
+      </select>
+    </label>
+    <label class="inline"><input type="checkbox" id="shield"> <span id="t-shield"></span></label>
+  </details>
+
+  <section class="clear-area">
+    <button type="button" id="clear" class="btn danger"></button>
+    <p id="mem" class="mem"></p>
+  </section>
+
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <section id="disclaimer" class="disclaimer">
+    <h2 id="t-discTitle"></h2>
+    <p id="t-disc"></p>
+  </section>
+</main>
+<footer><p id="footer"></p></footer>
+<script>__SCRIPT__</script>
+</body>
+</html>
