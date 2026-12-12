@@ -36,7 +36,8 @@ test('beginner flow: sample -> mask & copy -> sample reply -> restore & copy (Ja
   for (const v of ['example-shop.test', '090-1234-5678', '1234 5678 9018', 'yamada\\', '192.168.10.25', 'NotARealKey']) assert.ok(!out.includes(v), v);
   await page.waitForFunction(() => document.getElementById('status').textContent.length > 0);
   const clip = await page.evaluate(() => navigator.clipboard.readText().catch(() => null));
-  if (clip !== null) assert.equal(clip, out);
+  // Windows turns line breaks into CRLF on the clipboard; that is the OS, not paste-safe.
+  if (clip !== null) assert.equal(clip.replace(/\r\n/g, '\n'), out);
   assert.ok(await page.isVisible('#sample-reply'));
   await page.click('#sample-reply');
   await page.click('#copy-restored');
